@@ -111,6 +111,14 @@ RSpec.describe "Api::V1::Users", type: :request do
 
       expect_error("email", "has already been taken")
     end
+
+    it "returns 422 when the database unique index rejects a duplicate email" do
+      allow_any_instance_of(User).to receive(:save).and_raise(ActiveRecord::RecordNotUnique)
+
+      post "/api/v1/users/signup", params: valid_payload, as: :json
+
+      expect_error("email", "has already been taken")
+    end
   end
 
   def expect_error(field, message)

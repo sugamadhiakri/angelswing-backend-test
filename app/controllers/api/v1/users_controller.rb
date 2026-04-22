@@ -8,6 +8,8 @@ class Api::V1::UsersController < ApplicationController
     else
       render json: { errors: validation_errors(user) }, status: :unprocessable_content
     end
+  rescue ActiveRecord::RecordNotUnique
+    render json: { errors: [ duplicate_email_error ] }, status: :unprocessable_content
   end
 
   private
@@ -39,5 +41,12 @@ class Api::V1::UsersController < ApplicationController
       last_name: "lastName",
       password_digest: "password"
     }.fetch(attribute, attribute.to_s)
+  end
+
+  def duplicate_email_error
+    {
+      field: "email",
+      message: "has already been taken"
+    }
   end
 end
