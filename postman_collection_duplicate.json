@@ -1,0 +1,494 @@
+{
+    "info": {
+        "_postman_id": "43e7ade0-f60c-4510-a574-41d888c47156",
+        "name": "AW API Coding Test - Shorten",
+        "description": "<html><head></head><body><h2 id=\"important\">IMPORTANT</h2>\n<p>Please pay attention to the <strong>API Specification</strong> and implement as instructed.</p>\n<h3 id=\"request-structure\">Request Structure</h3>\n<p>The request payload/body must match as the API Specification.</p>\n<h3 id=\"response-structure\">Response Structure</h3>\n<ul>\n<li>All the endpoints must return JSON response</li>\n<li>The response examples included in this documentation are for successful requests only.</li>\n<li>For any other requests that fails, <strong>please return appropriate response with appropriate response code.</strong></li>\n</ul>\n</body></html>",
+        "schema": "https://schema.getpostman.com/json/collection/v2.0.0/collection.json",
+        "toc": [],
+        "owner": "9635212",
+        "collectionId": "43e7ade0-f60c-4510-a574-41d888c47156",
+        "publishedId": "2s847EQDzo",
+        "public": true,
+        "customColor": {
+            "top-bar": "FFFFFF",
+            "right-sidebar": "303030",
+            "highlight": "EF5B25"
+        },
+        "publishDate": "2022-10-17T09:31:07.000Z"
+    },
+    "item": [
+        {
+            "name": "User",
+            "item": [
+                {
+                    "name": "Sign-Up",
+                    "id": "7e27b843-6988-4210-bf42-e168c88d3001",
+                    "protocolProfileBehavior": {
+                        "disableBodyPruning": true
+                    },
+                    "request": {
+                        "method": "POST",
+                        "header": [],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\r\n    \"firstName\": \"\", // Required\r\n    \"lastName\": \"\", // Required\r\n    \"email\": \"\", // Required\r\n    \"password\": \"\", // Required\r\n    \"country\": \"\" // Optional\r\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": "{{SCHEME}}://{{SERVER}}/{{VERSION}}/users/signup",
+                        "description": "<p>Create new user.</p>\n",
+                        "urlObject": {
+                            "protocol": "{{SCHEME}}",
+                            "path": [
+                                "{{VERSION}}",
+                                "users",
+                                "signup"
+                            ],
+                            "host": [
+                                "{{SERVER}}"
+                            ],
+                            "query": [],
+                            "variable": []
+                        }
+                    },
+                    "response": [
+                        {
+                            "id": "5e573b75-7490-4608-b2a5-09d472f33ec3",
+                            "name": "Sign-Up Validation Error",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [],
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\r\n    \"firstName\": \"Mark\", // Required\r\n    \"lastName\": \"Doe\", // Required\r\n    \"email\": \"not_an_email.com\", // Required\r\n    \"password\": \"password\", // Required\r\n    \"country\": \"\" // Optional\r\n}",
+                                    "options": {
+                                        "raw": {
+                                            "language": "json"
+                                        }
+                                    }
+                                },
+                                "url": "{{SCHEME}}://{{SERVER}}/{{VERSION}}/users/signup"
+                            },
+                            "code": 422,
+                            "_postman_previewlanguage": null,
+                            "header": null,
+                            "cookie": [],
+                            "responseTime": null,
+                            "body": null
+                        },
+                        {
+                            "id": "2e10ed4b-26e6-4cdb-ae7e-226e5ad793eb",
+                            "name": "Sign-Up Response Example",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json",
+                                        "type": "text"
+                                    }
+                                ],
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\r\n    \"firstName\": \"John\", // Required\r\n    \"lastName\": \"Doe\", // Required\r\n    \"email\": \"john@email.com\", // Required\r\n    \"password\": \"complex_password\", // Required\r\n    \"country\": \"USA\" // Optional\r\n}",
+                                    "options": {
+                                        "raw": {
+                                            "language": "json"
+                                        }
+                                    }
+                                },
+                                "url": "{{SCHEME}}://{{SERVER}}/{{VERSION}}/users/signup"
+                            },
+                            "code": 201,
+                            "_postman_previewlanguage": "json",
+                            "header": null,
+                            "cookie": [],
+                            "responseTime": null,
+                            "body": "{\n    \"data\": {\n        \"id\": 1,\n        \"type\": \"users\",\n        \"attributes\": {\n            \"token\": \"asdf.qwer.zxcv (JWT)\",\n            \"email\": \"john@email.com\",\n            \"name\": \"John Doe\",\n            \"country\": \"USA\",\n            \"createdAt\": \"2020-06-11T11:34+01:00\",\n            \"updatedAt\": \"2020-06-11T11:34+01:00\"\n        }\n    }\n}\n"
+                        }
+                    ],
+                    "_postman_id": "7e27b843-6988-4210-bf42-e168c88d3001"
+                },
+                {
+                    "name": "Sign-In",
+                    "id": "ac469de4-ab0a-4493-9c10-f462a6b9ede4",
+                    "protocolProfileBehavior": {
+                        "disableBodyPruning": true
+                    },
+                    "request": {
+                        "method": "POST",
+                        "header": [],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\r\n    \"auth\": {\r\n        \"email\": \"\", // Required\r\n        \"password\": \"\" // Required\r\n    }\r\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": "{{SCHEME}}://{{SERVER}}/{{VERSION}}/auth/signin",
+                        "description": "<p>API Endpoint to authenticate and obtain authentication token.</p>\n",
+                        "urlObject": {
+                            "protocol": "{{SCHEME}}",
+                            "path": [
+                                "{{VERSION}}",
+                                "auth",
+                                "signin"
+                            ],
+                            "host": [
+                                "{{SERVER}}"
+                            ],
+                            "query": [],
+                            "variable": []
+                        }
+                    },
+                    "response": [
+                        {
+                            "id": "2eb60ba1-7f82-45cb-9aeb-75e9b6c4f551",
+                            "name": "Sign-In Request-Response Example",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json",
+                                        "type": "text"
+                                    }
+                                ],
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\r\n    \"auth\": {\r\n        \"email\": \"john@email.com\", // Email, Required\r\n        \"password\": \"complex_password\" // String, Required\r\n    }\r\n}",
+                                    "options": {
+                                        "raw": {
+                                            "language": "json"
+                                        }
+                                    }
+                                },
+                                "url": "{{SCHEME}}://{{SERVER}}/{{VERSION}}/auth/signin"
+                            },
+                            "code": 201,
+                            "_postman_previewlanguage": "json",
+                            "header": null,
+                            "cookie": [],
+                            "responseTime": null,
+                            "body": "{\n  \"data\": {\n    \"id\": 1,\n    \"type\": \"users\",\n    \"attributes\": {\n      \"token\": \"asdf.qwer.zxcv (JWT)\",\n      \"email\": \"john@email.com\",\n      \"name\": \"John Doe\",\n      \"country\": \"USA\",\n      \"createdAt\": \"2020-06-11T11:34+01:00\",\n      \"updatedAt\": \"2020-06-11T11:34+01:00\"\n    }\n  }\n}"
+                        }
+                    ],
+                    "_postman_id": "ac469de4-ab0a-4493-9c10-f462a6b9ede4"
+                }
+            ],
+            "id": "356bd855-5815-4a2e-8bb8-62ec23f1467f",
+            "_postman_id": "356bd855-5815-4a2e-8bb8-62ec23f1467f",
+            "description": ""
+        },
+        {
+            "name": "Content",
+            "item": [
+                {
+                    "name": "Create Content",
+                    "id": "a326731e-40ab-47cb-a2fc-255c60cd6068",
+                    "protocolProfileBehavior": {
+                        "disableBodyPruning": true
+                    },
+                    "request": {
+                        "auth": {
+                            "type": "bearer",
+                            "bearer": {
+                                "basicConfig": [
+                                    {
+                                        "key": "token",
+                                        "value": "<token>"
+                                    }
+                                ]
+                            },
+                            "isInherited": false
+                        },
+                        "method": "POST",
+                        "header": [],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\r\n    \"title\": \"\", // Required\r\n    \"body\": \"\" // Required\r\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": "{{SCHEME}}://{{SERVER}}/{{VERSION}}/contents",
+                        "urlObject": {
+                            "protocol": "{{SCHEME}}",
+                            "path": [
+                                "{{VERSION}}",
+                                "contents"
+                            ],
+                            "host": [
+                                "{{SERVER}}"
+                            ],
+                            "query": [],
+                            "variable": []
+                        }
+                    },
+                    "response": [
+                        {
+                            "id": "cd860608-3326-450c-a1bc-447192c222e2",
+                            "name": "Create Content Response Example",
+                            "originalRequest": {
+                                "method": "POST",
+                                "header": [],
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\r\n    \"title\": \"Content A\", // Required\r\n    \"body\": \"This will be the actual long body for the content.\" // Required\r\n}",
+                                    "options": {
+                                        "raw": {
+                                            "language": "json"
+                                        }
+                                    }
+                                },
+                                "url": "{{SCHEME}}://{{SERVER}}/{{VERSION}}/contents"
+                            },
+                            "code": 201,
+                            "_postman_previewlanguage": "json",
+                            "header": null,
+                            "cookie": [],
+                            "responseTime": null,
+                            "body": "{\n    \"data\": {\n        \"id\": 1,\n        \"type\": \"content\",\n        \"attributes\": {\n            \"title\": \"Content A\",\n            \"body\": \"This will be the actual long body for the content.\",   \n            \"createdAt\": \"2020-06-11T11:34+01:00\",\n            \"updatedAt\": \"2020-06-11T11:34+01:00\"\n        }\n    }\n}"
+                        }
+                    ],
+                    "_postman_id": "a326731e-40ab-47cb-a2fc-255c60cd6068"
+                },
+                {
+                    "name": "Get Contents",
+                    "id": "5a92c5b6-8ae0-419c-831f-4e7954b07ac3",
+                    "protocolProfileBehavior": {
+                        "disableBodyPruning": true
+                    },
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": "{{SCHEME}}://{{SERVER}}/{{VERSION}}/content",
+                        "urlObject": {
+                            "protocol": "{{SCHEME}}",
+                            "path": [
+                                "{{VERSION}}",
+                                "content"
+                            ],
+                            "host": [
+                                "{{SERVER}}"
+                            ],
+                            "query": [],
+                            "variable": []
+                        }
+                    },
+                    "response": [
+                        {
+                            "id": "350546d8-495c-4b3f-8475-e282bf5a70f9",
+                            "name": "Get Contents Response Example",
+                            "originalRequest": {
+                                "method": "GET",
+                                "header": [],
+                                "url": "{{SCHEME}}://{{SERVER}}/{{VERSION}}/content"
+                            },
+                            "code": 200,
+                            "_postman_previewlanguage": "json",
+                            "header": null,
+                            "cookie": [],
+                            "responseTime": null,
+                            "body": "{\r\n    \"data\": [\r\n        {\r\n            \"id\": 1,\r\n            \"type\": \"content\",\r\n            \"attributes\": {\r\n                \"title\": \"Content A\",\r\n                \"body\": \"This will be the actual long body for the content.\",   \r\n                \"createdAt\": \"2020-06-11T11:34+01:00\",\r\n                \"updatedAt\": \"2020-06-11T11:34+01:00\"\r\n            }\r\n        },\r\n        {\r\n            \"id\": 2,\r\n            \"type\": \"content\",\r\n            \"attributes\": {\r\n                \"title\": \"Content B\",\r\n                \"body\": \"This will be the another actual long awesome body for the content.\",   \r\n                \"createdAt\": \"2020-06-11T11:34+01:00\",\r\n                \"updatedAt\": \"2020-06-11T11:34+01:00\"\r\n            }\r\n        }\r\n    ]\r\n}"
+                        }
+                    ],
+                    "_postman_id": "5a92c5b6-8ae0-419c-831f-4e7954b07ac3"
+                },
+                {
+                    "name": "Update Content",
+                    "id": "5acc5eae-3cb0-4ecc-8c34-0d48fd03457f",
+                    "protocolProfileBehavior": {
+                        "disableBodyPruning": true
+                    },
+                    "request": {
+                        "auth": {
+                            "type": "bearer",
+                            "bearer": {
+                                "basicConfig": [
+                                    {
+                                        "key": "token",
+                                        "value": "<token>"
+                                    }
+                                ]
+                            },
+                            "isInherited": false
+                        },
+                        "method": "PUT",
+                        "header": [],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\r\n    \"title\": \"\",\r\n    \"body\": \"\"\r\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": "{{SCHEME}}://{{SERVER}}/{{VERSION}}/contents/:id",
+                        "urlObject": {
+                            "protocol": "{{SCHEME}}",
+                            "path": [
+                                "{{VERSION}}",
+                                "contents",
+                                ":id"
+                            ],
+                            "host": [
+                                "{{SERVER}}"
+                            ],
+                            "query": [],
+                            "variable": [
+                                {
+                                    "id": "24eb7554-2b02-4d94-857e-f42eb1c28ee6",
+                                    "description": {
+                                        "content": "<p>Content ID</p>\n",
+                                        "type": "text/plain"
+                                    },
+                                    "type": "string",
+                                    "value": "",
+                                    "key": "id"
+                                }
+                            ]
+                        }
+                    },
+                    "response": [
+                        {
+                            "id": "32c8b469-b3fe-4766-92ce-ed5d3b2c31e5",
+                            "name": "Update Content Response Example",
+                            "originalRequest": {
+                                "method": "PUT",
+                                "header": [],
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\r\n    \"title\": \"Content 1 Updated\",\r\n    \"body\": \"This body was updated using the awesome API.\"\r\n}",
+                                    "options": {
+                                        "raw": {
+                                            "language": "json"
+                                        }
+                                    }
+                                },
+                                "url": {
+                                    "raw": "{{SCHEME}}://{{SERVER}}/{{VERSION}}/contents/:id",
+                                    "protocol": "{{SCHEME}}",
+                                    "host": [
+                                        "{{SERVER}}"
+                                    ],
+                                    "path": [
+                                        "{{VERSION}}",
+                                        "contents",
+                                        ":id"
+                                    ],
+                                    "variable": [
+                                        {
+                                            "key": "id",
+                                            "value": "1",
+                                            "type": "string",
+                                            "description": "Content ID"
+                                        }
+                                    ]
+                                }
+                            },
+                            "code": 200,
+                            "_postman_previewlanguage": "json",
+                            "header": null,
+                            "cookie": [],
+                            "responseTime": null,
+                            "body": "{\r\n  \"data\": {\r\n    \"id\": 1,\r\n    \"type\": \"content\",\r\n    \"attributes\": {\r\n        \"title\": \"Content 1 Updated\",\r\n        \"body\": \"This body was updated using the awesome API.\",\r\n        \"createdAt\": \"2020-06-11T11:34+01:00\",\r\n        \"updatedAt\": \"2020-07-11T11:34+01:00\"\r\n    }\r\n  }\r\n}"
+                        }
+                    ],
+                    "_postman_id": "5acc5eae-3cb0-4ecc-8c34-0d48fd03457f"
+                },
+                {
+                    "name": "Delete Content",
+                    "id": "002cc4a2-c309-4561-adba-c273fb85c7fb",
+                    "protocolProfileBehavior": {
+                        "disableBodyPruning": true
+                    },
+                    "request": {
+                        "auth": {
+                            "type": "bearer",
+                            "bearer": {
+                                "basicConfig": [
+                                    {
+                                        "key": "token",
+                                        "value": "<token>"
+                                    }
+                                ]
+                            },
+                            "isInherited": false
+                        },
+                        "method": "DELETE",
+                        "header": [],
+                        "url": "{{SCHEME}}://{{SERVER}}/{{VERSION}}/contents/:id",
+                        "urlObject": {
+                            "protocol": "{{SCHEME}}",
+                            "path": [
+                                "{{VERSION}}",
+                                "contents",
+                                ":id"
+                            ],
+                            "host": [
+                                "{{SERVER}}"
+                            ],
+                            "query": [],
+                            "variable": [
+                                {
+                                    "id": "7f70f1f1-dc7e-40cc-8fcc-b52a2708b2e6",
+                                    "type": "string",
+                                    "value": "",
+                                    "key": "id"
+                                }
+                            ]
+                        }
+                    },
+                    "response": [
+                        {
+                            "id": "6e996ed4-9cb8-424f-8a24-be9259d0fe7b",
+                            "name": "Delete Content Response Example",
+                            "originalRequest": {
+                                "method": "DELETE",
+                                "header": [],
+                                "url": {
+                                    "raw": "{{SCHEME}}://{{SERVER}}/{{VERSION}}/contents/:id",
+                                    "protocol": "{{SCHEME}}",
+                                    "host": [
+                                        "{{SERVER}}"
+                                    ],
+                                    "path": [
+                                        "{{VERSION}}",
+                                        "contents",
+                                        ":id"
+                                    ],
+                                    "variable": [
+                                        {
+                                            "key": "id",
+                                            "value": "1",
+                                            "type": "string"
+                                        }
+                                    ]
+                                }
+                            },
+                            "code": 200,
+                            "_postman_previewlanguage": "json",
+                            "header": null,
+                            "cookie": [],
+                            "responseTime": null,
+                            "body": "{\r\n    \"message\": \"Deleted\"\r\n}"
+                        }
+                    ],
+                    "_postman_id": "002cc4a2-c309-4561-adba-c273fb85c7fb"
+                }
+            ],
+            "id": "d3c59a8e-df3b-49e5-bb8b-bd28b9b37148",
+            "_postman_id": "d3c59a8e-df3b-49e5-bb8b-bd28b9b37148",
+            "description": ""
+        }
+    ]
+}
