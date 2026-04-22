@@ -1,24 +1,67 @@
-# README
+# Angelswing Backend Test
 
-This README would normally document whatever steps are necessary to get the
-application up and running.
+Rails API assignment scaffold. Docker Compose is the supported local runtime:
+it starts the Rails app and a PostgreSQL database together.
 
-Things you may want to cover:
+Deployment setup is intentionally deferred until later phases.
 
-* Ruby version
+## Requirements
 
-* System dependencies
+- Docker Desktop
+- Docker Compose
 
-* Configuration
+Local Ruby and PostgreSQL are not required for day-to-day development.
 
-* Database creation
+## Run Locally
 
-* Database initialization
+Build and boot the app with PostgreSQL:
 
-* How to run the test suite
+```powershell
+docker compose up --build
+```
 
-* Services (job queues, cache servers, search engines, etc.)
+The Rails health check is available at:
 
-* Deployment instructions
+```text
+http://localhost:3000/up
+```
 
-* ...
+## Useful Commands
+
+Run a Rails command inside Docker:
+
+```powershell
+docker compose run --rm web bin/rails runner "puts Rails.version"
+```
+
+Verify Rails can reach PostgreSQL:
+
+```powershell
+docker compose run --rm web bin/rails runner "ActiveRecord::Base.connection.execute('SELECT 1'); puts Rails.version"
+```
+
+Stop containers while keeping the database volume:
+
+```powershell
+docker compose down
+```
+
+Reset to a fresh local database:
+
+```powershell
+docker compose down -v
+docker compose up --build
+```
+
+## Local Configuration
+
+No environment file is required. Compose provides safe local defaults:
+
+- `POSTGRES_DB=angelswing_backend_test_development`
+- `POSTGRES_USER=postgres`
+- `POSTGRES_PASSWORD=postgres`
+- `DATABASE_PORT=5432`
+- `HOST_PORT=3000`
+
+If you need local overrides, create a private `.env` file. Env files are ignored
+by git and should not be committed.
