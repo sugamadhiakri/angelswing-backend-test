@@ -26,7 +26,33 @@ The Rails health check is available at:
 http://localhost:3000/up
 ```
 
+Smoke-test signup after the app is running:
+
+```sh
+curl -X POST "http://localhost:3000/api/v1/users/signup" \
+  -H "Content-Type: application/json" \
+  -d '{"firstName":"John","lastName":"Doe","email":"john@example.com","password":"complex_password","country":"USA"}'
+```
+
 ## Useful Commands
+
+Validate the Compose configuration:
+
+```powershell
+docker compose config --quiet
+```
+
+Prepare the database:
+
+```powershell
+docker compose run --rm web bin/rails db:prepare
+```
+
+Run the test suite:
+
+```powershell
+docker compose run --rm web bundle exec rspec
+```
 
 Run a Rails command inside Docker:
 
