@@ -7,6 +7,11 @@ class JsonWebToken
       JWT.encode(payload.merge(exp: expires_at.to_i), secret, ALGORITHM)
     end
 
+    def decode(token)
+      payload, = JWT.decode(token, secret, true, { algorithm: ALGORITHM })
+      payload
+    end
+
     private
 
     def secret

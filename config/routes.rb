@@ -1,6 +1,8 @@
 Rails.application.routes.draw do
   namespace :api do
     namespace :v1 do
+      post "auth/signin", to: "auth#signin"
+      get "auth/me", to: "auth#me"
       post "users/signup", to: "users#signup"
     end
   end
