@@ -62,10 +62,10 @@ RSpec.describe "Api::V1::Users", type: :request do
     end
 
     [
-      ["firstName", :firstName, "can't be blank"],
-      ["lastName", :lastName, "can't be blank"],
-      ["email", :email, "can't be blank"],
-      ["password", :password, "can't be blank"]
+      [ "firstName", :firstName, "can't be blank" ],
+      [ "lastName", :lastName, "can't be blank" ],
+      [ "email", :email, "can't be blank" ],
+      [ "password", :password, "can't be blank" ]
     ].each do |field, key, message|
       it "returns 422 when #{field} is missing" do
         post "/api/v1/users/signup", params: valid_payload.except(key), as: :json
