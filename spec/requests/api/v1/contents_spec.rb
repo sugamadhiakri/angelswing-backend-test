@@ -99,22 +99,161 @@ RSpec.describe "Api::V1::Contents", type: :request do
     end
   end
 
+  describe "PUT /api/v1/contents/:id" do
+    let(:owner) { create_user(email: "owner@example.com") }
+    let(:non_owner) { create_user(email: "non-owner@example.com") }
+    let(:content) do
+      create_content(
+        user: owner,
+        title: "Original title",
+        body: "Original body"
+      )
+    end
+    let(:valid_payload) do
+      {
+        title: "Updated title",
+        body: "Updated body"
+      }
+    end
+
+    it "updates content owned by the authenticated user" do
+      put "/api/v1/contents/#{content.id}",
+          params: valid_payload,
+          headers: bearer_header_for(owner),
+          as: :json
+
+      expect(response).to have_http_status(:ok)
+
+      content.reload
+      data = parsed_body.fetch("data")
+      attributes = data.fetch("attributes")
+
+      expect(content.title).to eq("Updated title")
+      expect(content.body).to eq("Updated body")
+      expect(data.fetch("id")).to eq(content.id)
+      expect(data.fetch("type")).to eq("content")
+      expect(attributes.fetch("title")).to eq("Updated title")
+      expect(attributes.fetch("body")).to eq("Updated body")
+      expect(Time.iso8601(attributes.fetch("createdAt"))).to be_within(1.second).of(content.created_at)
+      expect(Time.iso8601(attributes.fetch("updatedAt"))).to be_within(1.second).of(content.updated_at)
+    end
+
+    it "updates only permitted content fields" do
+      put "/api/v1/contents/#{content.id}",
+          params: valid_payload.merge(user_id: non_owner.id),
+          headers: bearer_header_for(owner),
+          as: :json
+
+      expect(response).to have_http_status(:ok)
+      expect(content.reload.user).to eq(owner)
+      expect(content.title).to eq("Updated title")
+      expect(content.body).to eq("Updated body")
+    end
+
+    it "returns 401 without authentication" do
+      put "/api/v1/contents/#{content.id}",
+          params: valid_payload,
+          as: :json
+
+      expect_error(:unauthorized, "token", "is invalid")
+      expect(content.reload.title).to eq("Original title")
+      expect(content.body).to eq("Original body")
+    end
+
+    it "returns 403 for a non-owner" do
+      put "/api/v1/contents/#{content.id}",
+          params: valid_payload,
+          headers: bearer_header_for(non_owner),
+          as: :json
+
+      expect_error(:forbidden, "content", "is forbidden")
+      expect(content.reload.title).to eq("Original title")
+      expect(content.body).to eq("Original body")
+    end
+
+    it "returns 404 for missing content" do
+      put "/api/v1/contents/#{missing_content_id}",
+          params: valid_payload,
+          headers: bearer_header_for(owner),
+          as: :json
+
+      expect_error(:not_found, "content", "not found")
+    end
+
+    [
+      [ "title", :title, "" ],
+      [ "body", :body, "" ]
+    ].each do |field, key, value|
+      it "returns 422 when #{field} is blank" do
+        put "/api/v1/contents/#{content.id}",
+            params: valid_payload.merge(key => value),
+            headers: bearer_header_for(owner),
+            as: :json
+
+        expect_error(:unprocessable_content, field, "can't be blank")
+        expect(content.reload.title).to eq("Original title")
+        expect(content.body).to eq("Original body")
+      end
+    end
+  end
+
+  describe "DELETE /api/v1/contents/:id" do
+    let(:owner) { create_user(email: "owner@example.com") }
+    let(:non_owner) { create_user(email: "non-owner@example.com") }
+    let!(:content) do
+      create_content(
+        user: owner,
+        title: "Original title",
+        body: "Original body"
+      )
+    end
+
+    it "deletes content owned by the authenticated user" do
+      expect do
+        delete "/api/v1/contents/#{content.id}",
+               headers: bearer_header_for(owner),
+               as: :json
+      end.to change(Content, :count).by(-1)
+
+      expect(response).to have_http_status(:ok)
+      expect(parsed_body).to eq("message" => "Deleted")
+    end
+
+    it "returns 401 without authentication" do
+      expect do
+        delete "/api/v1/contents/#{content.id}", as: :json
+      end.not_to change(Content, :count)
+
+      expect_error(:unauthorized, "token", "is invalid")
+      expect(Content.exists?(content.id)).to be(true)
+    end
+
+    it "returns 403 for a non-owner" do
+      expect do
+        delete "/api/v1/contents/#{content.id}",
+               headers: bearer_header_for(non_owner),
+               as: :json
+      end.not_to change(Content, :count)
+
+      expect_error(:forbidden, "content", "is forbidden")
+      expect(Content.exists?(content.id)).to be(true)
+    end
+
+    it "returns 404 for missing content" do
+      expect do
+        delete "/api/v1/contents/#{missing_content_id}",
+               headers: bearer_header_for(owner),
+               as: :json
+      end.not_to change(Content, :count)
+
+      expect_error(:not_found, "content", "not found")
+    end
+  end
+
   describe "Phase 04 route boundaries" do
     it "does not route plural list" do
       expect do
         Rails.application.routes.recognize_path("/api/v1/contents", method: :get)
-      end.to raise_error(ActionController::RoutingError)
-    end
-
-    it "does not route update yet" do
-      expect do
-        Rails.application.routes.recognize_path("/api/v1/contents/1", method: :put)
-      end.to raise_error(ActionController::RoutingError)
-    end
-
-    it "does not route delete yet" do
-      expect do
-        Rails.application.routes.recognize_path("/api/v1/contents/1", method: :delete)
       end.to raise_error(ActionController::RoutingError)
     end
   end
@@ -151,6 +290,10 @@ RSpec.describe "Api::V1::Contents", type: :request do
 
   def content_titles
     parsed_body.fetch("data").map { |content| content.fetch("attributes").fetch("title") }
+  end
+
+  def missing_content_id
+    Content.maximum(:id).to_i + 1
   end
 
   def expect_error(status, field, message)

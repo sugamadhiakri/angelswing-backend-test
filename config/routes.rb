@@ -5,6 +5,8 @@ Rails.application.routes.draw do
       get "auth/me", to: "auth#me"
       get "content", to: "contents#public_index"
       resources :contents, only: :create
+      put "contents/:id", to: "contents#update"
+      delete "contents/:id", to: "contents#destroy"
       post "users/signup", to: "users#signup"
     end
   end
