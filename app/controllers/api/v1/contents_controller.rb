@@ -4,7 +4,7 @@ class Api::V1::ContentsController < ApplicationController
   before_action :authorize_content_owner!, only: [ :update, :destroy ]
 
   def public_index
-    render json: { data: serialize_collection(Content.all) }, status: :ok
+    render json: { data: serialize_collection(Content.order(:id)) }, status: :ok
   end
 
   def create

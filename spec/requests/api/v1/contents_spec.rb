@@ -2,7 +2,7 @@ require "rails_helper"
 
 RSpec.describe "Api::V1::Contents", type: :request do
   describe "GET /api/v1/content" do
-    it "returns all users' content without authentication" do
+    it "returns all users' content ordered by id without authentication" do
       john = create_user(email: "john@example.com")
       jane = create_user(email: "jane@example.com")
       john_content = create_content(user: john, title: "Content A")
@@ -11,8 +11,8 @@ RSpec.describe "Api::V1::Contents", type: :request do
       get "/api/v1/content"
 
       expect(response).to have_http_status(:ok)
-      expect(content_ids).to contain_exactly(john_content.id, jane_content.id)
-      expect(content_titles).to contain_exactly("Content A", "Content B")
+      expect(content_ids).to eq([ john_content.id, jane_content.id ])
+      expect(content_titles).to eq([ "Content A", "Content B" ])
     end
 
     it "returns an empty data list when no content exists" do
