@@ -3,6 +3,8 @@ Rails.application.routes.draw do
     namespace :v1 do
       post "auth/signin", to: "auth#signin"
       get "auth/me", to: "auth#me"
+      get "content", to: "contents#public_index"
+      resources :contents, only: :create
       post "users/signup", to: "users#signup"
     end
   end
