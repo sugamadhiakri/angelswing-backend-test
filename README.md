@@ -149,6 +149,12 @@ GitHub link:
 https://github.com/sugamadhiakri/angelswing-backend-test/blob/master/postman_collection_duplicate.json
 ```
 
+Published Postman documentation:
+
+```text
+https://documenter.getpostman.com/view/14384546/2sBXqGq1ZA
+```
+
 The collection variables are set for the hosted Fly app:
 
 ```text
