@@ -1,14 +1,36 @@
 # Angelswing Backend Test
 
-Rails API assignment scaffold. Docker Compose is the supported local runtime:
-it starts the Rails app and a PostgreSQL database together.
+Rails API implementation for the Angelswing backend coding assignment.
 
-Deployment setup is intentionally deferred until later phases.
+The app is deployed on Fly.io:
+
+```text
+https://sugam-angelswing-backend.fly.dev
+```
+
+Health check:
+
+```text
+https://sugam-angelswing-backend.fly.dev/up
+```
+
+## Demo Credentials
+
+Use this seeded account for review:
+
+```text
+email: reviewer.demo@angelswing.test
+password: ReviewDemo123!
+```
+
+The demo data also seeds three content rows for public listing checks.
 
 ## Requirements
 
 - Docker Desktop
 - Docker Compose
+- Ruby 3.3.11 and Rails 8.1.3 inside the Docker image
+- PostgreSQL 16 via Docker Compose locally
 
 Local Ruby and PostgreSQL are not required for day-to-day development.
 
@@ -20,50 +42,22 @@ Build and boot the app with PostgreSQL:
 docker compose up --build
 ```
 
-The Rails health check is available at:
+The local Rails health check is available at:
 
 ```text
 http://localhost:3000/up
 ```
 
-Smoke-test signup after the app is running:
-
-```sh
-curl -X POST "http://localhost:3000/api/v1/users/signup" \
-  -H "Content-Type: application/json" \
-  -d '{"firstName":"John","lastName":"Doe","email":"john@example.com","password":"complex_password","country":"USA"}'
-```
-
-## Useful Commands
-
-Validate the Compose configuration:
-
-```powershell
-docker compose config --quiet
-```
-
-Prepare the database:
+Prepare or migrate the local database:
 
 ```powershell
 docker compose run --rm web bin/rails db:prepare
 ```
 
-Run the test suite:
+Seed demo review data:
 
 ```powershell
-docker compose run --rm web bundle exec rspec
-```
-
-Run a Rails command inside Docker:
-
-```powershell
-docker compose run --rm web bin/rails runner "puts Rails.version"
-```
-
-Verify Rails can reach PostgreSQL:
-
-```powershell
-docker compose run --rm web bin/rails runner "ActiveRecord::Base.connection.execute('SELECT 1'); puts Rails.version"
+docker compose run --rm web bin/rails db:seed
 ```
 
 Stop containers while keeping the database volume:
@@ -79,15 +73,104 @@ docker compose down -v
 docker compose up --build
 ```
 
-## Local Configuration
+## Test And Quality Checks
 
-No environment file is required. Compose provides safe local defaults:
+Run the full request/model test suite:
 
-- `POSTGRES_DB=angelswing_backend_test_development`
-- `POSTGRES_USER=postgres`
-- `POSTGRES_PASSWORD=postgres`
-- `DATABASE_PORT=5432`
-- `HOST_PORT=3000`
+```powershell
+docker compose run --rm web bundle exec rspec
+```
 
-If you need local overrides, create a private `.env` file. Env files are ignored
-by git and should not be committed.
+Run RuboCop:
+
+```powershell
+docker compose run --rm web bin/rubocop
+```
+
+Optional checks:
+
+```powershell
+docker compose run --rm web bin/bundler-audit
+docker compose run --rm web bin/brakeman --quiet --no-pager --exit-on-warn --exit-on-error
+```
+
+## API Overview
+
+All assignment routes are under `/api/v1`.
+
+| Method | Path | Auth | Notes |
+| --- | --- | --- | --- |
+| `POST` | `/api/v1/users/signup` | No | Creates a user and returns user JSON with a JWT. |
+| `POST` | `/api/v1/auth/signin` | No | Authenticates with `auth.email` and `auth.password`, returning user JSON with a JWT. |
+| `GET` | `/api/v1/content` | No | Returns all content rows ordered by `id`. |
+| `POST` | `/api/v1/contents` | Bearer token | Creates content owned by the authenticated user. |
+| `PUT` | `/api/v1/contents/:id` | Bearer token | Updates owned content; non-owners receive `403`. |
+| `DELETE` | `/api/v1/contents/:id` | Bearer token | Deletes owned content; non-owners receive `403`. |
+| `GET` | `/api/v1/auth/me` | Bearer token | Verification helper that returns the current user. This endpoint is intentionally documented but is outside the original Postman contract. |
+
+The project uses Rails `has_secure_password` and JWT bearer auth. Devise is not used.
+
+## Hosted Smoke Examples
+
+Sign in with the demo reviewer account:
+
+```sh
+curl -X POST "https://sugam-angelswing-backend.fly.dev/api/v1/auth/signin" \
+  -H "Content-Type: application/json" \
+  -d '{"auth":{"email":"reviewer.demo@angelswing.test","password":"ReviewDemo123!"}}'
+```
+
+List seeded content without authentication:
+
+```sh
+curl "https://sugam-angelswing-backend.fly.dev/api/v1/content"
+```
+
+Create content with a bearer token:
+
+```sh
+curl -X POST "https://sugam-angelswing-backend.fly.dev/api/v1/contents" \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer <token>" \
+  -d '{"title":"Review smoke title","body":"Review smoke body"}'
+```
+
+## Postman Collection
+
+The duplicated Postman collection is committed here:
+
+```text
+postman_collection_duplicate.json
+```
+
+GitHub link:
+
+```text
+https://github.com/sugamadhiakri/angelswing-backend-test/blob/master/postman_collection_duplicate.json
+```
+
+The collection variables are set for the hosted Fly app:
+
+```text
+SCHEME=https
+SERVER=sugam-angelswing-backend.fly.dev
+VERSION=api/v1
+```
+
+## Deployment
+
+Fly configuration is tracked in `fly.toml`.
+
+- App: `sugam-angelswing-backend`
+- URL: `https://sugam-angelswing-backend.fly.dev`
+- Region: `ord`
+- Database: Fly Managed Postgres `sugam-angelswing-backend-db`
+- Release command: `./bin/rails db:prepare`
+
+Required Fly secrets:
+
+```text
+RAILS_MASTER_KEY
+DATABASE_URL
+DIRECT_DATABASE_URL
+```

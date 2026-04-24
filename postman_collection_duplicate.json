@@ -16,6 +16,23 @@
         },
         "publishDate": "2022-10-17T09:31:07.000Z"
     },
+    "variable": [
+        {
+            "key": "SCHEME",
+            "value": "https",
+            "type": "string"
+        },
+        {
+            "key": "SERVER",
+            "value": "sugam-angelswing-backend.fly.dev",
+            "type": "string"
+        },
+        {
+            "key": "VERSION",
+            "value": "api/v1",
+            "type": "string"
+        }
+    ],
     "item": [
         {
             "name": "User",
